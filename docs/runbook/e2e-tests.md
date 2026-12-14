@@ -148,6 +148,10 @@ make screenshot-review-set IPHONE_SIM_ID='<iphone-udid>' IPAD_SIM_ID='<ipad-udid
   SCREENSHOT_OUTPUT_DIR="$PWD/.build/review-screens"
 ```
 
+Actions uses the latest published GitHub release for the app version shown in Settings.
+Local runs default to the Xcode project version; pass `SCREENSHOT_VERSION=0.6.0`
+to `make` to select a version without contacting GitHub.
+
 The script builds once and shuts down each selected simulator after use.
 `screenshot-review-iphone` and `screenshot-review-ipad` run just one device.
 Each appearance uses one launch for login, accounts, add account and settings.

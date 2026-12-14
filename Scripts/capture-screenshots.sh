@@ -15,6 +15,9 @@ printf '%s\n' "$SCREENSHOT_OUTPUT_DIR" > "$output_file"
 trap 'rm -f "$output_file"' EXIT
 
 build=(-project 2FAuth.xcodeproj -scheme 2FAuth -derivedDataPath .build/screenshots)
+if [[ -n "${SCREENSHOT_VERSION:-}" ]]; then
+    build+=("MARKETING_VERSION=$SCREENSHOT_VERSION")
+fi
 xcodebuild build-for-testing "${build[@]}" -destination 'generic/platform=iOS Simulator'
 
 capture() (

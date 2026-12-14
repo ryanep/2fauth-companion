@@ -19,6 +19,19 @@ jobs:
       - name: Xcode version
         run: xcodebuild -version
 
+      - name: Resolve screenshot version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          version=${tag#v}
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a published release tag like v1.2.3"
+            exit 1
+          fi
+          echo "Using published version $version"
+          echo "SCREENSHOT_VERSION=$version" >> "$GITHUB_ENV"
+
       - name: Select simulators
         run: |
           set -euo pipefail
