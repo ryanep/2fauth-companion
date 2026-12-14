@@ -450,13 +450,13 @@ final class TwoFAuthUITests: XCTestCase {
 
     private func login(app: XCUIApplication, timeout: TimeInterval = 8) {
         let submitButton = app.buttons["login.submit"]
-        XCTAssertTrue(submitButton.waitForExistence(timeout: 30))
+        XCTAssertTrue(submitButton.waitForExistence(timeout: 8))
         
         submitButton.tap()
 
         let reachedMainUI = element(in: app, identifier: "accounts.screen").waitForExistence(timeout: timeout)
             || element(in: app, identifier: "settings.screen").exists
-            || app.tabBars.firstMatch.waitForExistence(timeout: timeout)
+            || app.tabBars.firstMatch.waitForExistence(timeout: 2)
         XCTAssertTrue(reachedMainUI)
     }
 
@@ -601,96 +601,27 @@ final class TwoFAuthUITests: XCTestCase {
         return URL(fileURLWithPath: repositoryRootPath, isDirectory: true)
     }
 
-    private func captureLoginScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launch()
-
-        XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 2))
-        try saveScreenshot(app.screenshot(), filename: "\(device)-login-\(appearance.rawValue).png")
-    }
-
-    private func captureAccountsScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
-        app.launch()
-
-        login(app: app, timeout: 60)
-        XCTAssertTrue(element(in: app, identifier: "accounts.screen").waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts["Amazon"].waitForExistence(timeout: 30))
-        try saveScreenshot(app.screenshot(), filename: "\(device)-accounts-\(appearance.rawValue).png")
-    }
-
-    private func captureSettingsScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
-        app.launch()
-
-        login(app: app, timeout: 60)
-
-        let settingsTab = element(in: app, identifier: "tab.settings")
-        XCTAssertTrue(settingsTab.waitForExistence(timeout: 30))
-        settingsTab.tap()
-
-        XCTAssertTrue(element(in: app, identifier: "settings.screen").waitForExistence(timeout: 30))
-        XCTAssertTrue(element(in: app, identifier: "settings.app_version").waitForExistence(timeout: 30))
-        try saveScreenshot(app.screenshot(), filename: "\(device)-settings-\(appearance.rawValue).png")
-    }
-
-    private func captureAddAccountScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
-        app.launchEnvironment["UI_TEST_SCANNED_OTP_URI"] =
-            "otpauth://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30"
-        app.launch()
-
-        login(app: app, timeout: 60)
-
-        let addButton = app.buttons["accounts.add"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 30))
-        addButton.tap()
-
-        let serviceField = element(in: app, identifier: "add_account.service")
-        XCTAssertTrue(serviceField.waitForExistence(timeout: 60))
-        try saveScreenshot(app.screenshot(), filename: "\(device)-add-account-\(appearance.rawValue).png")
-    }
-
     private func captureScreenshots(device: String, appearance: ScreenshotAppearance) throws {
         let app = configuredApp(for: appearance)
         if device == "ipad" {
             try requireIPadDestination()
         }
         app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
+        app.launchEnvironment["UI_TEST_SCREENSHOTS"] = "1"
+        app.launchEnvironment["UI_TEST_BASE_URL"] = "https://auth.example.com"
+        app.launchEnvironment["UI_TEST_API_TOKEN"] = "demo-token"
         app.launchEnvironment["UI_TEST_SCANNED_OTP_URI"] =
-            "otpauth://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30"
+            "otpauth://totp/Northstar:alex@example.com?secret=JBSWY3DPEHPK3PXL&issuer=Northstar&algorithm=SHA1&digits=6&period=30"
         app.launch()
 
-        XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 20))
         try saveScreenshot(app.screenshot(), filename: "\(device)-login-\(appearance.rawValue).png")
 
         login(app: app, timeout: 20)
         XCTAssertTrue(element(in: app, identifier: "accounts.screen").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Amazon"].waitForExistence(timeout: 5))
+        let code = element(in: app, identifier: "account.code.service.acorn")
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        XCTAssertEqual(code.label, "611875")
         try saveScreenshot(app.screenshot(), filename: "\(device)-accounts-\(appearance.rawValue).png")
 
         let addButton = app.buttons["accounts.add"]
@@ -698,7 +629,7 @@ final class TwoFAuthUITests: XCTestCase {
         addButton.tap()
 
         let serviceField = element(in: app, identifier: "add_account.service")
-        XCTAssertTrue(serviceField.waitForExistence(timeout: 60))
+        XCTAssertTrue(serviceField.waitForExistence(timeout: 10))
         try saveScreenshot(app.screenshot(), filename: "\(device)-add-account-\(appearance.rawValue).png")
 
         let cancelButton = app.buttons["add_account.cancel"]
@@ -745,8 +676,8 @@ extension TwoFAuthUITests {
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
-        let serviceField = element(in: app, identifier: "add_account.service")
-        let accountField = element(in: app, identifier: "add_account.account")
+        let serviceField = app.textFields["add_account.service"]
+        let accountField = app.textFields["add_account.account"]
         XCTAssertTrue(serviceField.waitForExistence(timeout: 20))
         XCTAssertTrue(accountField.waitForExistence(timeout: 5))
         XCTAssertEqual(serviceField.value as? String, "Scanned Service")

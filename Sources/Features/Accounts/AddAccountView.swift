@@ -119,7 +119,7 @@ extension AddAccountView {
         Form {
             Section("add_account.section.current_code") {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    currentCodeRow(preview: preview, at: context.date)
+                    currentCodeRow(preview: preview, at: appModel.displayDate(context.date))
                 }
             }
 

@@ -210,7 +210,7 @@ final class AppModel: ObservableObject {
             do {
                 try secretStore.saveAPIKey(apiKey)
                 try repository.ensureEncryptionKey()
-                let syncedAt = Date()
+                let syncedAt = displayDate(Date())
                 configStore.lastSuccessfulSyncAt = syncedAt
                 lastSuccessfulSyncAt = syncedAt
                 unlockedState = .unlocked
@@ -326,7 +326,7 @@ final class AppModel: ObservableObject {
 
         switch result {
         case .success:
-            let syncedAt = Date()
+            let syncedAt = displayDate(Date())
             configStore.lastSuccessfulSyncAt = syncedAt
             lastSuccessfulSyncAt = syncedAt
             unlockedState = .unlocked
@@ -413,7 +413,20 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func displayDate(_ date: Date) -> Date {
+        #if DEBUG
+            if ScreenshotFixtures.enabled { return ScreenshotFixtures.now }
+        #endif
+        return date
+    }
+
     func startTimer() {
+        #if DEBUG
+            if ScreenshotFixtures.enabled {
+                currentTime = ScreenshotFixtures.now
+                return
+            }
+        #endif
         timerCancellable = Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] date in

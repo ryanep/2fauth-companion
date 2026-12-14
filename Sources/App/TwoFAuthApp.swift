@@ -11,6 +11,16 @@ struct TwoFAuthApp: App {
 
     init() {
         do {
+            #if DEBUG
+                if ScreenshotFixtures.enabled {
+                    let (container, model) = try ScreenshotFixtures.makeSession()
+                    self.modelContainer = container
+                    self.appModel = model
+                    self.backgroundSyncManager = nil
+                    self.startupErrorMessage = nil
+                    return
+                }
+            #endif
             let container = try Self.makeModelContainer()
             let configStore: any AppConfigStore = UserDefaultsAppConfigStore()
             let secretStore: any SecretStore = KeychainSecretStore()
@@ -63,18 +73,18 @@ struct TwoFAuthApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if let appModel, let modelContainer, let backgroundSyncManager {
+            if let appModel, let modelContainer {
                 ContentView()
                     .environmentObject(appModel)
                     .modelContainer(modelContainer)
                     .task {
                         await appModel.bootstrap()
-                        backgroundSyncManager.scheduleAppRefresh()
+                        backgroundSyncManager?.scheduleAppRefresh()
                     }
                     .onChange(of: scenePhase) { _, newPhase in
                         appModel.handleScenePhaseChange(newPhase)
                         if newPhase == .background {
-                            backgroundSyncManager.scheduleAppRefresh()
+                            backgroundSyncManager?.scheduleAppRefresh()
                         }
                     }
             } else {
