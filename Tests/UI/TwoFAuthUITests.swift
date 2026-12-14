@@ -586,19 +586,10 @@ final class TwoFAuthUITests: XCTestCase {
     }
 
     private func repositoryRootURL() -> URL {
-        let sourceURL = URL(fileURLWithPath: #filePath)
-        let testsRootURL = sourceURL
+        URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let pathComponents = testsRootURL.pathComponents
-        let repositoryRootPath = if let worktreesIndex = pathComponents.firstIndex(of: ".worktrees"), worktreesIndex > 0 {
-            NSString.path(withComponents: Array(pathComponents.prefix(worktreesIndex)))
-        } else {
-            NSString.path(withComponents: pathComponents)
-        }
-
-        return URL(fileURLWithPath: repositoryRootPath, isDirectory: true)
     }
 
     private func captureScreenshots(device: String, appearance: ScreenshotAppearance) throws {

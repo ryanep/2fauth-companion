@@ -37,7 +37,8 @@ jobs:
 
             if matches.empty?
               warn "::error::No available #{label} simulator matched #{pattern.inspect}"
-              exit 1
+              # An empty ID fails only this device's subshell; still capture the other one.
+              return {}
             end
 
             matches.last
