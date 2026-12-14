@@ -33,6 +33,10 @@ ui-test-live: 2fauth-reset 2fauth-preflight
 	printf '{"baseURL":"%s","apiToken":"%s"}\n' "$$UI_TEST_BASE_URL" "$$UI_TEST_API_TOKEN" > "Tests/UI/Generated/live-config.json"; \
 	xcodebuild test -project "2FAuth.xcodeproj" -scheme "2FAuth" -destination "$${XCODE_DESTINATION}" \
 		-only-testing:2FAuthUITests \
+		-skip-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneLightScreenshots \
+		-skip-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneDarkScreenshots \
+		-skip-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadLightScreenshots \
+		-skip-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadDarkScreenshots \
 		-skip-testing:2FAuthUITests/TwoFAuthUITests/testLiveBackendAddsTOTPAccount \
 		-skip-testing:2FAuthUITests/TwoFAuthUITests/testLiveLoginPublishesWatchSyncMarker; \
 	xcodebuild test -project "2FAuth.xcodeproj" -scheme "2FAuth" -destination "$${XCODE_DESTINATION}" \
@@ -72,82 +76,5 @@ watch-e2e-live: 2fauth-reset 2fauth-preflight
 
 e2e-live: ui-test-live
 
-screenshot-review-iphone: 2fauth-reset 2fauth-preflight
-	@set -eu; \
-	if [ -z "$${SCREENSHOT_OUTPUT_DIR:-}" ]; then \
-		printf '%s\n' "Set SCREENSHOT_OUTPUT_DIR to a writable folder" >&2; \
-		exit 1; \
-	fi; \
-	if [ -z "$${IPHONE_SIM_ID:-}" ]; then \
-		printf '%s\n' "Set IPHONE_SIM_ID to an iPhone simulator UDID" >&2; \
-		exit 1; \
-	fi; \
-	mkdir -p "Tests/UI/Generated" "$$SCREENSHOT_OUTPUT_DIR"; \
-	UI_TEST_BASE_URL="$${UI_TEST_BASE_URL:-$(TWOFAUTH_BASE_URL)}"; \
-	UI_TEST_API_TOKEN="$${UI_TEST_API_TOKEN:-$$(APP_KEY="$(APP_KEY)" TWOFAUTH_BASE_URL="$(TWOFAUTH_BASE_URL)" TWOFAUTH_PORT="$(TWOFAUTH_PORT)" ./Scripts/e2e/local-2fauth-token.sh | tr -d '\r\n')}"; \
-	printf '{"baseURL":"%s","apiToken":"%s"}\n' "$$UI_TEST_BASE_URL" "$$UI_TEST_API_TOKEN" > "Tests/UI/Generated/live-config.json"; \
-	printf '%s\n' "$$SCREENSHOT_OUTPUT_DIR" > "Tests/UI/Generated/screenshot-output-dir.txt"; \
-	xcrun simctl boot "$$IPHONE_SIM_ID" >/dev/null 2>&1 || true; \
-	xcrun simctl bootstatus "$$IPHONE_SIM_ID" -b; \
-	cleanup_status_bar() { \
-		result=$$1; \
-		trap - 0 HUP INT TERM; \
-		xcrun simctl status_bar "$$IPHONE_SIM_ID" clear >/dev/null 2>&1 || true; \
-		exit $$result; \
-	}; \
-	trap 'cleanup_status_bar "$$?"' 0; \
-	trap 'cleanup_status_bar 129' HUP; \
-	trap 'cleanup_status_bar 130' INT; \
-	trap 'cleanup_status_bar 143' TERM; \
-	UI_TEST_SCREENSHOT_OUTPUT_DIR="$$SCREENSHOT_OUTPUT_DIR" xcodebuild build-for-testing -project "2FAuth.xcodeproj" -scheme "2FAuth" -destination "platform=iOS Simulator,id=$$IPHONE_SIM_ID" -derivedDataPath ".build/screenshots-iphone"; \
-	xcrun simctl status_bar "$$IPHONE_SIM_ID" override --time "9:41" --dataNetwork "wifi" --wifiMode "active" --wifiBars 3 --cellularMode "active" --cellularBars 4 --operatorName " " --batteryState "discharging" --batteryLevel 100; \
-	xcodebuild test-without-building -project "2FAuth.xcodeproj" -scheme "2FAuth" -destination "platform=iOS Simulator,id=$$IPHONE_SIM_ID" -derivedDataPath ".build/screenshots-iphone" \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneLoginLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneLoginDarkScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneAccountsLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneAccountsDarkScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneAddAccountLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneAddAccountDarkScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneSettingsLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPhoneSettingsDarkScreenshot
-
-screenshot-review-ipad: 2fauth-reset 2fauth-preflight
-	@set -eu; \
-	if [ -z "$${SCREENSHOT_OUTPUT_DIR:-}" ]; then \
-		printf '%s\n' "Set SCREENSHOT_OUTPUT_DIR to a writable folder" >&2; \
-		exit 1; \
-	fi; \
-	if [ -z "$${IPAD_SIM_ID:-}" ]; then \
-		printf '%s\n' "Set IPAD_SIM_ID to an iPad simulator UDID" >&2; \
-		exit 1; \
-	fi; \
-	mkdir -p "Tests/UI/Generated" "$$SCREENSHOT_OUTPUT_DIR"; \
-	UI_TEST_BASE_URL="$${UI_TEST_BASE_URL:-$(TWOFAUTH_BASE_URL)}"; \
-	UI_TEST_API_TOKEN="$${UI_TEST_API_TOKEN:-$$(APP_KEY="$(APP_KEY)" TWOFAUTH_BASE_URL="$(TWOFAUTH_BASE_URL)" TWOFAUTH_PORT="$(TWOFAUTH_PORT)" ./Scripts/e2e/local-2fauth-token.sh | tr -d '\r\n')}"; \
-	printf '{"baseURL":"%s","apiToken":"%s"}\n' "$$UI_TEST_BASE_URL" "$$UI_TEST_API_TOKEN" > "Tests/UI/Generated/live-config.json"; \
-	printf '%s\n' "$$SCREENSHOT_OUTPUT_DIR" > "Tests/UI/Generated/screenshot-output-dir.txt"; \
-	xcrun simctl boot "$$IPAD_SIM_ID" >/dev/null 2>&1 || true; \
-	xcrun simctl bootstatus "$$IPAD_SIM_ID" -b; \
-	cleanup_status_bar() { \
-		result=$$1; \
-		trap - 0 HUP INT TERM; \
-		xcrun simctl status_bar "$$IPAD_SIM_ID" clear >/dev/null 2>&1 || true; \
-		exit $$result; \
-	}; \
-	trap 'cleanup_status_bar "$$?"' 0; \
-	trap 'cleanup_status_bar 129' HUP; \
-	trap 'cleanup_status_bar 130' INT; \
-	trap 'cleanup_status_bar 143' TERM; \
-	UI_TEST_SCREENSHOT_OUTPUT_DIR="$$SCREENSHOT_OUTPUT_DIR" xcodebuild build-for-testing -project "2FAuth.xcodeproj" -scheme "2FAuth" -destination "platform=iOS Simulator,id=$$IPAD_SIM_ID" -derivedDataPath ".build/screenshots-ipad"; \
-	xcrun simctl status_bar "$$IPAD_SIM_ID" override --time "9:41" --dataNetwork "wifi" --wifiMode "active" --wifiBars 3 --cellularMode "active" --cellularBars 4 --operatorName " " --batteryState "discharging" --batteryLevel 100; \
-	xcodebuild test-without-building -project "2FAuth.xcodeproj" -scheme "2FAuth" -destination "platform=iOS Simulator,id=$$IPAD_SIM_ID" -derivedDataPath ".build/screenshots-ipad" \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadLoginLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadLoginDarkScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadAccountsLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadAccountsDarkScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadAddAccountLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadAddAccountDarkScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadSettingsLightScreenshot \
-		-only-testing:2FAuthUITests/TwoFAuthUITests/testCaptureIPadSettingsDarkScreenshot
-
-screenshot-review-set: screenshot-review-iphone screenshot-review-ipad
+screenshot-review-iphone screenshot-review-ipad screenshot-review-set:
+	@bash Scripts/capture-screenshots.sh "$(@:screenshot-review-%=%)"

@@ -14,7 +14,6 @@
 		22E9C74C3B07E93C86D8ADA6 /* AccountsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D618BF64A7D0ACB43D222E0 /* AccountsView.swift */; };
 		25E28FE08EFA4504CF7700B2 /* KeychainSecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CFB693FCAAA6064A7034E0 /* KeychainSecretStore.swift */; };
 		30C73517B6DCFCF4C0D12987 /* UserDefaultsAppConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35FCF882084E8DD2A1D1401E /* UserDefaultsAppConfigStore.swift */; };
-		30F2D428B1608D6BDD05558B /* live-config.json in Resources */ = {isa = PBXBuildFile; fileRef = EBE037C7BDAFB00A13BB26D7 /* live-config.json */; };
 		3727079AEE97EC1799FBCC86 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 087FB4E6A32C82FFEE3CBBAF /* APIClientTests.swift */; };
 		3A1AC74D3528D44815A1EA7E /* OTPGeneratorCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290D6BC3334F86F3B958A070 /* OTPGeneratorCore.swift */; };
 		3CB581A722D0C2FF5B4636C9 /* WatchAccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D6ED37904C88BDC3F242A56 /* WatchAccountStore.swift */; };
@@ -63,6 +62,7 @@
 		C02463C0F7ED3C09A0EDEF96 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE99819453A6510C0DDAA4A /* Models.swift */; };
 		CE6D3E0153A5F9520EEF71ED /* Base32.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E082CCBF54710F464FF9BC0 /* Base32.swift */; };
 		D0295EFD4D16A5A9C95E9F8F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F9F4205587AC95CC8EAE6F49 /* Localizable.strings */; };
+		CA6C4F15A3540B28F91E5FAD /* ScreenshotFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE01A4EC4CEFE8402609E18 /* ScreenshotFixtures.swift */; };
 		DA73A65F949690BA0FEA12DC /* TwoFAuthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 435E8379033CD87F9C47052D /* TwoFAuthApp.swift */; };
 		DDED777F11F8B151572AF81F /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5515BF308A085009A8E2399B /* APIError.swift */; };
 		DE87233D507E8186B0D9C893 /* TOTPGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60D05B1429B1179CA17BB6D4 /* TOTPGenerator.swift */; };
@@ -142,6 +142,7 @@
 		35FCF882084E8DD2A1D1401E /* UserDefaultsAppConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsAppConfigStore.swift; sourceTree = "<group>"; };
 		370BB75282708FD814B967D0 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		3B811F676470859364AC77D7 /* AppModelTransportPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTransportPolicyTests.swift; sourceTree = "<group>"; };
+		ADE01A4EC4CEFE8402609E18 /* ScreenshotFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotFixtures.swift; sourceTree = "<group>"; };
 		435E8379033CD87F9C47052D /* TwoFAuthApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFAuthApp.swift; sourceTree = "<group>"; };
 		456F6FB21871EBC4E8B5B319 /* SteamGuardGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamGuardGenerator.swift; sourceTree = "<group>"; };
 		492885A42FC7CE3B40046D55 /* 2FAuth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2FAuth.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -189,7 +190,6 @@
 		E6F89371A551AF85C481E99A /* AESGCMCryptoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESGCMCryptoStore.swift; sourceTree = "<group>"; };
 		E70CF1B7F3AA3C29BFF14C45 /* SecurityStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityStoreTests.swift; sourceTree = "<group>"; };
 		E8A654D8290B3CFCC1DC3D82 /* 2FAuthWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = 2FAuthWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		EBE037C7BDAFB00A13BB26D7 /* live-config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "live-config.json"; sourceTree = "<group>"; };
 		EE7D3BFBBDE32947145FC885 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		EEE99819453A6510C0DDAA4A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		F1D658EBA7C2C46EE054EFB5 /* AccountEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountEntity.swift; sourceTree = "<group>"; };
@@ -245,7 +245,6 @@
 			isa = PBXGroup;
 			children = (
 				74FB010349A7BF026CA7D3B0 /* TwoFAuthUITests.swift */,
-				7124E07AFF4765E076851D06 /* Generated */,
 			);
 			name = UI;
 			path = Tests/UI;
@@ -314,14 +313,6 @@
 				D8E1A6AB65B2F40C90EF0CAD /* AccountRepositoryProtocol.swift */,
 			);
 			path = Repository;
-			sourceTree = "<group>";
-		};
-		7124E07AFF4765E076851D06 /* Generated */ = {
-			isa = PBXGroup;
-			children = (
-				EBE037C7BDAFB00A13BB26D7 /* live-config.json */,
-			);
-			path = Generated;
 			sourceTree = "<group>";
 		};
 		86AD35F0439DF66464F525ED /* Products */ = {
@@ -424,6 +415,7 @@
 				1B9455658F8190EA43BA7253 /* LockScreenView.swift */,
 				370BB75282708FD814B967D0 /* MainTabView.swift */,
 				A7544FA082843A583DE5526F /* PrivacyShieldView.swift */,
+				ADE01A4EC4CEFE8402609E18 /* ScreenshotFixtures.swift */,
 				435E8379033CD87F9C47052D /* TwoFAuthApp.swift */,
 			);
 			path = App;
@@ -633,7 +625,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				30F2D428B1608D6BDD05558B /* live-config.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -698,6 +689,7 @@
 				4C1E7CB3BB23647B57B7E425 /* SettingsView.swift in Sources */,
 				ED922707B7647AB79768AA41 /* SteamGuardGenerator.swift in Sources */,
 				5383BFEE13C98D4E74DA2A3B /* TOTPGenerator.swift in Sources */,
+				CA6C4F15A3540B28F91E5FAD /* ScreenshotFixtures.swift in Sources */,
 				DA73A65F949690BA0FEA12DC /* TwoFAuthApp.swift in Sources */,
 				30C73517B6DCFCF4C0D12987 /* UserDefaultsAppConfigStore.swift in Sources */,
 				3CB581A722D0C2FF5B4636C9 /* WatchAccountStore.swift in Sources */,

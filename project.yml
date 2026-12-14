@@ -70,6 +70,8 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Tests/UI
+        excludes:
+          - Generated
     dependencies:
       - target: 2FAuth
     settings:

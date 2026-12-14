@@ -443,22 +443,10 @@ final class TwoFAuthUITests: XCTestCase {
         XCTAssertFalse(app.buttons["lock.unlock"].exists)
     }
 
-    func testCaptureIPhoneLoginLightScreenshot() throws { try captureLoginScreenshot(device: "iphone", appearance: .light) }
-    func testCaptureIPhoneLoginDarkScreenshot() throws { try captureLoginScreenshot(device: "iphone", appearance: .dark) }
-    func testCaptureIPhoneAccountsLightScreenshot() throws { try captureAccountsScreenshot(device: "iphone", appearance: .light) }
-    func testCaptureIPhoneAccountsDarkScreenshot() throws { try captureAccountsScreenshot(device: "iphone", appearance: .dark) }
-    func testCaptureIPhoneAddAccountLightScreenshot() throws { try captureAddAccountScreenshot(device: "iphone", appearance: .light) }
-    func testCaptureIPhoneAddAccountDarkScreenshot() throws { try captureAddAccountScreenshot(device: "iphone", appearance: .dark) }
-    func testCaptureIPhoneSettingsLightScreenshot() throws { try captureSettingsScreenshot(device: "iphone", appearance: .light) }
-    func testCaptureIPhoneSettingsDarkScreenshot() throws { try captureSettingsScreenshot(device: "iphone", appearance: .dark) }
-    func testCaptureIPadLoginLightScreenshot() throws { try captureLoginScreenshot(device: "ipad", appearance: .light) }
-    func testCaptureIPadLoginDarkScreenshot() throws { try captureLoginScreenshot(device: "ipad", appearance: .dark) }
-    func testCaptureIPadAccountsLightScreenshot() throws { try captureAccountsScreenshot(device: "ipad", appearance: .light) }
-    func testCaptureIPadAccountsDarkScreenshot() throws { try captureAccountsScreenshot(device: "ipad", appearance: .dark) }
-    func testCaptureIPadAddAccountLightScreenshot() throws { try captureAddAccountScreenshot(device: "ipad", appearance: .light) }
-    func testCaptureIPadAddAccountDarkScreenshot() throws { try captureAddAccountScreenshot(device: "ipad", appearance: .dark) }
-    func testCaptureIPadSettingsLightScreenshot() throws { try captureSettingsScreenshot(device: "ipad", appearance: .light) }
-    func testCaptureIPadSettingsDarkScreenshot() throws { try captureSettingsScreenshot(device: "ipad", appearance: .dark) }
+    func testCaptureIPhoneLightScreenshots() throws { try captureScreenshots(device: "iphone", appearance: .light) }
+    func testCaptureIPhoneDarkScreenshots() throws { try captureScreenshots(device: "iphone", appearance: .dark) }
+    func testCaptureIPadLightScreenshots() throws { try captureScreenshots(device: "ipad", appearance: .light) }
+    func testCaptureIPadDarkScreenshots() throws { try captureScreenshots(device: "ipad", appearance: .dark) }
 
     private func login(app: XCUIApplication, timeout: TimeInterval = 8) {
         let submitButton = app.buttons["login.submit"]
@@ -598,91 +586,54 @@ final class TwoFAuthUITests: XCTestCase {
     }
 
     private func repositoryRootURL() -> URL {
-        let sourceURL = URL(fileURLWithPath: #filePath)
-        let testsRootURL = sourceURL
+        URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let pathComponents = testsRootURL.pathComponents
-        let repositoryRootPath = if let worktreesIndex = pathComponents.firstIndex(of: ".worktrees"), worktreesIndex > 0 {
-            NSString.path(withComponents: Array(pathComponents.prefix(worktreesIndex)))
-        } else {
-            NSString.path(withComponents: pathComponents)
-        }
-
-        return URL(fileURLWithPath: repositoryRootPath, isDirectory: true)
     }
 
-    private func captureLoginScreenshot(device: String, appearance: ScreenshotAppearance) throws {
+    private func captureScreenshots(device: String, appearance: ScreenshotAppearance) throws {
         let app = configuredApp(for: appearance)
         if device == "ipad" {
             try requireIPadDestination()
         }
         app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
+        app.launchEnvironment["UI_TEST_SCREENSHOTS"] = "1"
+        app.launchEnvironment["UI_TEST_BASE_URL"] = "https://auth.example.com"
+        app.launchEnvironment["UI_TEST_API_TOKEN"] = "demo-token"
+        app.launchEnvironment["UI_TEST_SCANNED_OTP_URI"] =
+            "otpauth://totp/Northstar:alex@example.com?secret=JBSWY3DPEHPK3PXL&issuer=Northstar&algorithm=SHA1&digits=6&period=30"
         app.launch()
 
-        XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 20))
         try saveScreenshot(app.screenshot(), filename: "\(device)-login-\(appearance.rawValue).png")
-    }
-
-    private func captureAccountsScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
-        app.launch()
 
         login(app: app, timeout: 20)
         XCTAssertTrue(element(in: app, identifier: "accounts.screen").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Amazon"].waitForExistence(timeout: 5))
+        let code = element(in: app, identifier: "account.code.service.acorn")
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        XCTAssertEqual(code.label, "611875")
         try saveScreenshot(app.screenshot(), filename: "\(device)-accounts-\(appearance.rawValue).png")
-    }
-
-    private func captureSettingsScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
-        app.launch()
-
-        login(app: app, timeout: 20)
-
-        let settingsTab = element(in: app, identifier: "tab.settings")
-        XCTAssertTrue(settingsTab.waitForExistence(timeout: 5))
-        settingsTab.tap()
-
-        XCTAssertTrue(element(in: app, identifier: "settings.screen").waitForExistence(timeout: 5))
-        XCTAssertTrue(element(in: app, identifier: "settings.app_version").waitForExistence(timeout: 5))
-        try saveScreenshot(app.screenshot(), filename: "\(device)-settings-\(appearance.rawValue).png")
-    }
-
-    private func captureAddAccountScreenshot(device: String, appearance: ScreenshotAppearance) throws {
-        let app = configuredApp(for: appearance)
-        if device == "ipad" {
-            try requireIPadDestination()
-        }
-        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
-        app.launchEnvironment["UI_TEST_BASE_URL"] = liveConfig.baseURL
-        app.launchEnvironment["UI_TEST_API_TOKEN"] = liveConfig.apiToken
-        app.launchEnvironment["UI_TEST_SCANNED_OTP_URI"] =
-            "otpauth://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30"
-        app.launch()
-
-        login(app: app, timeout: 20)
 
         let addButton = app.buttons["accounts.add"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
-        let serviceField = app.textFields["add_account.service"]
-        XCTAssertTrue(serviceField.waitForExistence(timeout: 20))
+        let serviceField = element(in: app, identifier: "add_account.service")
+        XCTAssertTrue(serviceField.waitForExistence(timeout: 10))
         try saveScreenshot(app.screenshot(), filename: "\(device)-add-account-\(appearance.rawValue).png")
+
+        let cancelButton = app.buttons["add_account.cancel"]
+        XCTAssertTrue(cancelButton.waitForExistence(timeout: 5))
+        cancelButton.tap()
+
+        XCTAssertTrue(element(in: app, identifier: "accounts.screen").waitForExistence(timeout: 5))
+        let settingsTab = element(in: app, identifier: "tab.settings")
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 5))
+        settingsTab.tap()
+        XCTAssertTrue(element(in: app, identifier: "settings.screen").waitForExistence(timeout: 5))
+        XCTAssertTrue(element(in: app, identifier: "settings.app_version").waitForExistence(timeout: 5))
+        try saveScreenshot(app.screenshot(), filename: "\(device)-settings-\(appearance.rawValue).png")
     }
 
     private func configuredApp(for appearance: ScreenshotAppearance) -> XCUIApplication {

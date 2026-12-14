@@ -449,7 +449,26 @@ private struct AccountIconView: View {
         #endif
     }
 
+    @ViewBuilder
     private var fallbackIcon: some View {
+        #if DEBUG
+            if ScreenshotFixtures.enabled,
+                let service = ScreenshotFixtures.services.first(where: { $0.name == account.service })
+            {
+                Image(systemName: service.symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(service.color.gradient, in: RoundedRectangle(cornerRadius: 9))
+            } else {
+                initialsIcon
+            }
+        #else
+            initialsIcon
+        #endif
+    }
+
+    private var initialsIcon: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(Color.accentColor.opacity(0.14))
