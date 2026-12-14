@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: Devices to capture
+        description: Capture both on one runner, one device, or both in parallel
         type: choice
         default: both
-        options: [both, iphone, ipad]
+        options: [both, iphone, ipad, parallel]
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: ${{ fromJSON(inputs.device == 'iphone' && '["iphone"]' || inputs.device == 'ipad' && '["ipad"]' || '["iphone","ipad"]') }}
+        device: ${{ fromJSON(inputs.device == 'parallel' && '["iphone","ipad"]' || inputs.device == 'iphone' && '["iphone"]' || inputs.device == 'ipad' && '["ipad"]' || '["set"]') }}
     runs-on: macos-26
     timeout-minutes: 20
 
@@ -42,20 +42,16 @@ jobs:
           echo "Using published version $version"
           echo "SCREENSHOT_VERSION=$version" >> "$GITHUB_ENV"
 
-      - name: Select simulator
-        env:
-          DEVICE: ${{ matrix.device }}
+      - name: Select simulators
         run: |
           set -euo pipefail
-          case "$DEVICE" in
-            iphone) pattern='^iPhone Air$'; key=IPHONE_SIM_ID ;;
-            ipad) pattern='^iPad Pro 13-inch'; key=IPAD_SIM_ID ;;
-          esac
-          id=$(xcrun simctl list devices available -j | jq -er --arg pattern "$pattern" \
-            '[.devices[][] | select(.isAvailable and (.name | test($pattern)))] | last.udid')
-          echo "$key=$id" >> "$GITHUB_ENV"
-          # Start asynchronously; capture-screenshots.sh waits for readiness after the build.
-          xcrun simctl boot "$id"
+          # Leave missing IDs empty so the script can still capture the other device.
+          xcrun simctl list devices available -j | jq -r '
+            def simulator($pattern):
+              [.devices[][] | select(.isAvailable and (.name | test($pattern)))] | last.udid // "";
+            "IPHONE_SIM_ID=" + simulator("^iPhone Air$"),
+            "IPAD_SIM_ID=" + simulator("^iPad Pro 13-inch")
+          ' >> "$GITHUB_ENV"
 
       - name: Capture offline screenshots
         env:

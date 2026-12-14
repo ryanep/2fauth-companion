@@ -141,7 +141,14 @@ make -f makefile e2e-live TWOFAUTH_PORT=9000 TWOFAUTH_BASE_URL=http://127.0.0.1:
 
 ## Offline screenshot review
 
-Run **Generate Screenshots** in Actions or use disposable simulator IDs locally:
+Run **Generate Screenshots** in Actions. Choose `both` (default) to build once
+and capture both devices on one runner. Select `iphone` or `ipad` to review
+one layout. `parallel` builds on two independent macOS runners and uploads
+separate artifacts. It can reduce elapsed time when both runners are available.
+If GitHub cannot assign one runner, use **Re-run failed jobs** to keep the
+other device's results.
+
+For local captures, use disposable simulator IDs:
 
 ```sh
 make screenshot-review-set IPHONE_SIM_ID='<iphone-udid>' IPAD_SIM_ID='<ipad-udid>' \
@@ -152,7 +159,7 @@ Actions uses the latest published GitHub release for the app version shown in Se
 Local runs default to the Xcode project version; pass `SCREENSHOT_VERSION=0.6.0`
 to `make` to select a version without contacting GitHub.
 
-The script builds once and shuts down each selected simulator after use.
+The local script builds once and shuts down each selected simulator after use.
 `screenshot-review-iphone` and `screenshot-review-ipad` run just one device.
 Each appearance uses one launch for login, accounts, add account and settings.
 Debug fixtures use an in-memory account store, fixed clock and local icons.
