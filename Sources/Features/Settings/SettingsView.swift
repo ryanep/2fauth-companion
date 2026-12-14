@@ -30,6 +30,13 @@ struct SettingsView: View {
         )
     }
 
+    private var groupedCodesBinding: Binding<Bool> {
+        Binding(
+            get: { appModel.groupsOTPCodes },
+            set: { appModel.updateGroupsOTPCodes($0) }
+        )
+    }
+
     private func autoLockLabel(for seconds: Int) -> String {
         switch seconds {
         case 0:
@@ -76,11 +83,20 @@ struct SettingsView: View {
                 settingsRow(label: String(localized: "settings.last_sync.label"), value: lastSuccessfulSyncText, identifier: "settings.last_sync")
             }
 
-            Section("settings.section.appearance") {
+            Section {
                 Toggle(isOn: iconVisibilityBinding) {
                     Text("settings.show_account_icons.label")
                 }
-                    .accessibilityIdentifier("settings.show_account_icons")
+                .accessibilityIdentifier("settings.show_account_icons")
+
+                Toggle(isOn: groupedCodesBinding) {
+                    Text("settings.group_codes.label")
+                }
+                .accessibilityIdentifier("settings.group_codes")
+            } header: {
+                Text("settings.section.appearance")
+            } footer: {
+                Text("settings.group_codes.footer")
             }
 
             Section("settings.section.support") {

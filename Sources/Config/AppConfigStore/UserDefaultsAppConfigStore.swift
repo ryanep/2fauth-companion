@@ -10,6 +10,7 @@ final class UserDefaultsAppConfigStore: AppConfigStore {
         static let transportPolicy = "config.transportPolicy"
         static let sessionRevision = "config.sessionRevision"
         static let showsAccountIcons = "config.showsAccountIcons"
+        static let groupsOTPCodes = "config.groupsOTPCodes"
     }
 
     static let backgroundSyncIntervalMinutes = 15
@@ -80,6 +81,11 @@ final class UserDefaultsAppConfigStore: AppConfigStore {
             return defaults.bool(forKey: Keys.showsAccountIcons)
         }
         set { defaults.set(newValue, forKey: Keys.showsAccountIcons) }
+    }
+
+    var groupsOTPCodes: Bool {
+        get { defaults.bool(forKey: Keys.groupsOTPCodes) }
+        set { defaults.set(newValue, forKey: Keys.groupsOTPCodes) }
     }
 
     static func normalizeAutoLockTimeout(_ value: Int) -> Int {

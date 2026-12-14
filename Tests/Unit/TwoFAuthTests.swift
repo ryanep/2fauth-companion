@@ -185,6 +185,30 @@ final class TwoFAuthTests: XCTestCase {
         XCTAssertTrue(code?.unicodeScalars.allSatisfy(allowed.contains) == true)
     }
 
+    func testOTPCodeDisplayFormatterGroupsSixDigitsInThrees() {
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("123456", grouped: true), "123 456")
+    }
+
+    func testOTPCodeDisplayFormatterLeavesCodeUnchangedWhenGroupingDisabled() {
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("123456", grouped: false), "123456")
+    }
+
+    func testOTPCodeDisplayFormatterGroupsLongerCodesInThrees() {
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("123456789", grouped: true), "123 456 789")
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("12345678", grouped: true), "123 456 78")
+    }
+
+    func testOTPCodeDisplayFormatterAvoidsSingleDigitTrailingGroup() {
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("1234567", grouped: true), "123 4567")
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("1234567890", grouped: true), "123 456 7890")
+    }
+
+    func testOTPCodeDisplayFormatterLeavesShortAndNonNumericCodesUngrouped() {
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("1234", grouped: true), "1234")
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("------", grouped: true), "------")
+        XCTAssertEqual(OTPCodeDisplayFormatter.format("BCDFG", grouped: true), "BCDFG")
+    }
+
     func testAutoLockTimeoutDefaultsToImmediate() {
         let store = makeConfigStore(testName: #function)
 
@@ -219,6 +243,17 @@ final class TwoFAuthTests: XCTestCase {
         let store = makeConfigStore(testName: #function)
         store.showsAccountIcons = false
         XCTAssertFalse(makeConfigStore(testName: #function, reset: false).showsAccountIcons)
+    }
+
+    func testGroupOTPCodesDefaultsToDisabled() {
+        let store = makeConfigStore(testName: #function)
+        XCTAssertFalse(store.groupsOTPCodes)
+    }
+
+    func testGroupOTPCodesPersistsEnabledValue() {
+        let store = makeConfigStore(testName: #function)
+        store.groupsOTPCodes = true
+        XCTAssertTrue(makeConfigStore(testName: #function, reset: false).groupsOTPCodes)
     }
 
     func testPendingWatchClearPersistsAcrossStoreInstances() {

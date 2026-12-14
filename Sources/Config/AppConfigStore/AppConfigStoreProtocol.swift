@@ -53,4 +53,5 @@ protocol AppConfigStore {
     var transportPolicy: TransportPolicy { get set }
     var sessionRevision: Int { get set }
     var showsAccountIcons: Bool { get set }
+    var groupsOTPCodes: Bool { get set }
 }
