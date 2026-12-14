@@ -54,6 +54,8 @@ jobs:
           id=$(xcrun simctl list devices available -j | jq -er --arg pattern "$pattern" \
             '[.devices[][] | select(.isAvailable and (.name | test($pattern)))] | last.udid')
           echo "$key=$id" >> "$GITHUB_ENV"
+          # Start asynchronously; capture-screenshots.sh waits for readiness after the build.
+          xcrun simctl boot "$id"
 
       - name: Capture offline screenshots
         env:
