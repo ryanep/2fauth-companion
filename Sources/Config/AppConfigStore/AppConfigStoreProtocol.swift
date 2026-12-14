@@ -11,6 +11,13 @@ enum TransportURLValidationError: Error, Equatable {
 }
 
 enum TransportURLValidator {
+    static func allowsRedirect(from source: URL, to destination: URL) -> Bool {
+        if destination.scheme?.lowercased() == "https" { return true }
+        return source.scheme?.lowercased() == "http" && destination.scheme?.lowercased() == "http"
+            && source.host?.lowercased() == destination.host?.lowercased()
+            && (source.port ?? 80) == (destination.port ?? 80)
+    }
+
     static func validateBaseURL(
         _ input: String,
         policy: TransportPolicy
@@ -54,4 +61,14 @@ protocol AppConfigStore {
     var sessionRevision: Int { get set }
     var showsAccountIcons: Bool { get set }
     var groupsOTPCodes: Bool { get set }
+}
+
+extension AppConfigStore {
+    func validateLoginURL(
+        _ input: String, confirmedHTTPServer: String? = nil
+    ) -> Result<URL, TransportURLValidationError> {
+        let isSavedServer = input.trimmingCharacters(in: .whitespacesAndNewlines) == baseURLString
+        let allowsHTTP = confirmedHTTPServer == input || (isSavedServer && transportPolicy == .allowHTTP)
+        return TransportURLValidator.validateBaseURL(input, policy: allowsHTTP ? .allowHTTP : .secureOnly)
+    }
 }

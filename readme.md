@@ -21,7 +21,8 @@
 
 - The 2FAuth API token is stored in the iOS Keychain.
 - Account secrets are encrypted at rest, with watch secrets stored separately by the watch app.
-- The app warns when the configured server URL uses insecure `http://` transport.
+- HTTPS is the default for new connections. Using `http://` requires confirmation before the app sends credentials. HTTP does not encrypt your API token or account secrets.
+- Existing HTTP servers keep working after an upgrade, including background sync. Changing to a different HTTP URL requires fresh confirmation. To switch to HTTPS, log in with the server's HTTPS URL.
 - The app does not include third-party analytics or advertising SDKs.
 
 ## Requirements

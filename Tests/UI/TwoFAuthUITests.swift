@@ -91,6 +91,18 @@ final class TwoFAuthUITests: XCTestCase {
         XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 2))
     }
 
+    func testNewHTTPServerRequiresConfirmationAndCanBeCancelled() {
+        let app = XCUIApplication()
+        app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
+        app.launchEnvironment["UI_TEST_BASE_URL"] = "http://\(UUID().uuidString).invalid"
+        app.launch()
+        app.buttons["login.submit"].tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 3))
+        alert.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["login.submit"].exists)
+    }
+
     func testLiveBackendShowsSeededAccountsAndCodes() {
         let app = XCUIApplication()
         app.launchEnvironment["UI_TEST_FORCE_LOGGED_OUT"] = "1"
@@ -465,6 +477,12 @@ final class TwoFAuthUITests: XCTestCase {
         XCTAssertTrue(submitButton.waitForExistence(timeout: 8))
         
         submitButton.tap()
+        if liveConfig.baseURL.lowercased().hasPrefix("http://") {
+            let confirm = app.alerts.buttons["Use HTTP"]
+            if confirm.waitForExistence(timeout: 2) {
+                confirm.tap()
+            }
+        }
 
         let reachedMainUI = element(in: app, identifier: "accounts.screen").waitForExistence(timeout: timeout)
             || element(in: app, identifier: "settings.screen").exists
