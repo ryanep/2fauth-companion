@@ -78,6 +78,7 @@ final class AppModel: ObservableObject {
     @Published var autoLockTimeoutSeconds: Int
     @Published var lastSuccessfulSyncAt: Date?
     @Published var showsAccountIcons: Bool
+    @Published var groupsOTPCodes: Bool
     @Published var currentTime: Date = .init()
 
     private var timerCancellable: AnyCancellable?
@@ -127,6 +128,7 @@ final class AppModel: ObservableObject {
         self.autoLockTimeoutSeconds = configStore.autoLockTimeoutSeconds
         self.lastSuccessfulSyncAt = configStore.lastSuccessfulSyncAt
         self.showsAccountIcons = configStore.showsAccountIcons
+        self.groupsOTPCodes = configStore.groupsOTPCodes
     }
 
     func bootstrap() async {
@@ -225,6 +227,8 @@ final class AppModel: ObservableObject {
             return
         case .unauthorized:
             loginError = String(localized: "login.error.invalid_credentials")
+        case .forbidden:
+            loginError = String(localized: "login.error.access_denied")
         case .transient(let reason):
             ErrorReporter.report("login.sync_transient")
             loginError = String.localizedStringWithFormat(
@@ -341,6 +345,13 @@ final class AppModel: ObservableObject {
         case .unauthorized:
             ErrorReporter.report("sync.unauthorized")
             await enforceReloginWipe()
+        case .forbidden:
+            ErrorReporter.report("sync.forbidden")
+            unlockedState = .degradedOffline
+            if sessionState != .locked {
+                sessionState = .degradedOffline
+            }
+            syncMessage = String(localized: "sync.status.access_denied")
         case .transient(let reason):
             ErrorReporter.report("sync.transient")
             unlockedState = .degradedOffline
@@ -374,6 +385,11 @@ final class AppModel: ObservableObject {
     func updateShowsAccountIcons(_ showsAccountIcons: Bool) {
         self.showsAccountIcons = showsAccountIcons
         configStore.showsAccountIcons = showsAccountIcons
+    }
+
+    func updateGroupsOTPCodes(_ groupsOTPCodes: Bool) {
+        self.groupsOTPCodes = groupsOTPCodes
+        configStore.groupsOTPCodes = groupsOTPCodes
     }
 
     func handleScenePhaseChange(_ phase: ScenePhase) {
@@ -697,7 +713,7 @@ extension AppModel {
             return true
         case .stale:
             throw CancellationError()
-        case .transient:
+        case .transient, .forbidden:
             scheduleBackgroundRefresh()
             pushWatchSnapshot()
             return false

@@ -293,7 +293,7 @@ private struct AccountItemView: View {
     @ViewBuilder
     private var codeSection: some View {
         if isTimeBasedCode {
-            Text(otpCode)
+            Text(displayedOTPCode)
                 .font(.title2.monospaced().weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -306,6 +306,10 @@ private struct AccountItemView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("account.code.unsupported.\(account.remoteID)")
         }
+    }
+
+    private var displayedOTPCode: String {
+        OTPCodeDisplayFormatter.format(otpCode, grouped: appModel.groupsOTPCodes)
     }
 
     private var secondsRemaining: Int {
