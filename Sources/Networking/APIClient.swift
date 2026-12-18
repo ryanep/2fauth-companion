@@ -1,5 +1,23 @@
 import Foundation
 
+private final class APIRedirectDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        guard let source = response.url, let destination = request.url,
+            TransportURLValidator.allowsRedirect(from: source, to: destination)
+        else {
+            completionHandler(nil)
+            return
+        }
+        completionHandler(request)
+    }
+}
+
 @MainActor
 final class URLSessionAPIClient: APIClient {
     private let session: URLSession
@@ -28,7 +46,7 @@ final class URLSessionAPIClient: APIClient {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: APIRedirectDelegate())
         } catch let error as URLError {
             throw APIError.transport("Network error (\(error.code.rawValue))")
         } catch {
@@ -93,7 +111,7 @@ final class URLSessionAPIClient: APIClient {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: APIRedirectDelegate())
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as URLError where error.code == .cancelled {

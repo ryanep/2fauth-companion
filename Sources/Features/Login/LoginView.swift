@@ -4,6 +4,7 @@ struct LoginView: View {
     @EnvironmentObject private var appModel: AppModel
     @State private var apiKey: String = ""
     @State private var didTriggerAutoLogin = false
+    @State private var pendingHTTPServer: String?
 
     private var usesInsecureHTTP: Bool {
         appModel.baseURLInput
@@ -51,9 +52,10 @@ struct LoginView: View {
 
             Section {
                 Button {
-                    Task {
-                        await appModel.attemptLogin(apiKey: apiKey)
-                        apiKey = ""
+                    if appModel.requiresHTTPConfirmation {
+                        pendingHTTPServer = appModel.baseURLInput
+                    } else {
+                        submitLogin()
                     }
                 } label: {
                     if appModel.isSyncing {
@@ -68,8 +70,30 @@ struct LoginView: View {
         }
         .navigationTitle("login.title")
         .accessibilityIdentifier("login.screen")
+        .alert(
+            "login.http.title",
+            isPresented: Binding(
+                get: { pendingHTTPServer != nil },
+                set: { if !$0 { pendingHTTPServer = nil } }
+            ),
+            presenting: pendingHTTPServer
+        ) { server in
+            Button("login.http.confirm", role: .destructive) {
+                submitLogin(confirmedHTTPServer: server)
+            }
+            Button("login.http.cancel", role: .cancel) {}
+        } message: { _ in
+            Text("login.http.message")
+        }
         .onAppear {
             applyUITestHooksIfNeeded()
+        }
+    }
+
+    private func submitLogin(confirmedHTTPServer: String? = nil) {
+        Task {
+            await appModel.attemptLogin(apiKey: apiKey, confirmedHTTPServer: confirmedHTTPServer)
+            apiKey = ""
         }
     }
 

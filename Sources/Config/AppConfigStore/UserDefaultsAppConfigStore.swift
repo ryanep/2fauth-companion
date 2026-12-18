@@ -55,13 +55,15 @@ final class UserDefaultsAppConfigStore: AppConfigStore {
 
     var transportPolicy: TransportPolicy {
         get {
-            guard
-                let rawValue = defaults.string(forKey: Keys.transportPolicy),
-                let policy = TransportPolicy(rawValue: rawValue)
-            else {
-                return .allowHTTP
+            if let rawValue = defaults.string(forKey: Keys.transportPolicy) {
+                return TransportPolicy(rawValue: rawValue) ?? .secureOnly
             }
-            return policy
+            // Older versions saved the server but had no explicit transport preference.
+            guard let saved = baseURLString,
+                case .success(let url) = TransportURLValidator.validateBaseURL(saved, policy: .allowHTTP),
+                url.scheme == "http"
+            else { return .secureOnly }
+            return .allowHTTP
         }
         set {
             defaults.set(newValue.rawValue, forKey: Keys.transportPolicy)

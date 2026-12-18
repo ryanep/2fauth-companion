@@ -169,7 +169,14 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func attemptLogin(apiKey: String) async {
+    var requiresHTTPConfirmation: Bool {
+        if case .failure(.insecureSchemeNotAllowed) = configStore.validateLoginURL(baseURLInput) {
+            return true
+        }
+        return false
+    }
+
+    func attemptLogin(apiKey: String, confirmedHTTPServer: String? = nil) async {
         loginError = nil
         syncMessage = nil
 
@@ -178,7 +185,11 @@ final class AppModel: ObservableObject {
             return
         }
 
-        guard let baseURL = validatedBaseURL(from: baseURLInput) else {
+        guard
+            case .success(let baseURL) = configStore.validateLoginURL(
+                baseURLInput, confirmedHTTPServer: confirmedHTTPServer
+            )
+        else {
             loginError = String(localized: "login.error.invalid_base_url")
             return
         }
@@ -205,11 +216,12 @@ final class AppModel: ObservableObject {
 
         switch syncResult {
         case .success:
-            configStore.baseURLString = baseURL.absoluteString
-            configStore.requiresRelogin = false
             do {
-                try secretStore.saveAPIKey(apiKey)
                 try repository.ensureEncryptionKey()
+                try secretStore.saveAPIKey(apiKey)
+                configStore.baseURLString = baseURL.absoluteString
+                configStore.transportPolicy = baseURL.scheme == "http" ? .allowHTTP : .secureOnly
+                configStore.requiresRelogin = false
                 let syncedAt = Date()
                 configStore.lastSuccessfulSyncAt = syncedAt
                 lastSuccessfulSyncAt = syncedAt
@@ -468,7 +480,10 @@ final class AppModel: ObservableObject {
     }
 
     private func isCurrentLoginAttempt(revision: Int, baseURL: URL) -> Bool {
-        configStore.sessionRevision == revision && validatedBaseURL(from: baseURLInput) == baseURL
+        guard configStore.sessionRevision == revision,
+            case .success(let current) = TransportURLValidator.validateBaseURL(baseURLInput, policy: .allowHTTP)
+        else { return false }
+        return current == baseURL
     }
 
     private func isCurrentSession(revision: Int, baseURL: URL, apiKey: String) -> Bool {

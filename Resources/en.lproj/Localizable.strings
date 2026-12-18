@@ -6,6 +6,10 @@
 "login.error.api_key_required" = "API key is required.";
 "login.error.invalid_base_url" = "Enter a valid base URL (http:// or https://).";
 "login.warning.insecure_transport" = "Warning: HTTP connections are unencrypted. Use HTTPS when possible.";
+"login.http.title" = "Use an unencrypted connection?";
+"login.http.message" = "HTTP sends your API key and account secrets without encryption. Anyone who can read the network traffic could copy them. Use HTTPS if possible. This choice applies to this server, including background sync.";
+"login.http.confirm" = "Use HTTP";
+"login.http.cancel" = "Cancel";
 "login.error.secure_store_failed" = "Could not store credentials securely.";
 "login.error.invalid_credentials" = "Login failed. Check API key and server URL.";
 "login.error.access_denied" = "Login failed. Access denied.";
